@@ -16,7 +16,7 @@ DEMO_CLIENTS_PATH = SAMPLE_DATA_DIR / "demo_clients.csv"
 
 APP_TITLE = "智能财富管理与资产配置系统"
 APP_SUBTITLE = "Personal Wealth Management & Asset Allocation Workbench"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 DISCLAIMER = (
     "本项目为教育与作品集演示系统，所有客户信息与收益数据均为虚构或模拟数据；"
