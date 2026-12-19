@@ -100,3 +100,79 @@
 | 成长示例 | 0.10 | 0.25 | 0.55 | 0.10 |
 
 权重为 0–1 小数，合计均为 1；用户自定义权重在页面输入百分比，由 `parse_weights` 校验（规则见 METHODOLOGY §3.10）。
+
+## 6. 客户分析报告（第 5 周加入）
+
+### 6.1 输出文件与命名
+
+| 项 | 规则 |
+|---|---|
+| 输出目录 | `reports/`（`.gitignore` 排除 `reports/*`，仅保留 `.gitkeep`；**生成物不入库**） |
+| 文件名 | `{client_id}_client_report_{YYYYMMDD_HHMMSS}.pdf`，如 `DEMO-0001_client_report_20261219_160000.pdf` |
+| 报告编号 | `RPT-{client_id}-{YYYYMMDD-HHMMSS}`（显示在封面） |
+| PDF 元数据 | `title` = “客户分析报告（教学模拟） - {client_id}”；`author` = “wealth-management-workbench（教学模拟演示）”；`subject` = “客户分析报告（教学模拟）” |
+| 生成入口 | 页面 `pages/5_Client_Report.py`（只在内存生成 bytes 供 `st.download_button` 下载，**不写文件**）；本地留档 `python -m src.reporting.pdf_report --demo`（写入 `reports/`） |
+| 页脚 | 左：“教学模拟演示 · 不构成投资建议 · 客户与收益数据均为虚构或模拟数据”；右：“第 X 页 / 共 Y 页” |
+
+### 6.2 `ReportContext` 字段（`src/reporting/report_context.py`）
+
+| 字段 | 类型 | 来源（核心函数 / 字段） | 说明 |
+|---|---|---|---|
+| `generated_at` | `datetime` | 入参或当前时间 | 报告生成时间；文件名与报告编号使用 |
+| `client` | `ClientProfile` | 第 1 周 `parse_client` | 已校验的虚构客户 |
+| `profile_metrics` | `dict` | `profile_metrics(client)` | 月度结余、覆盖月数、现金类占比、金融净资产、`asset_structure`（含 `other_investable`） |
+| `profile_warnings` | `tuple[str, ...]` | `profile_warnings(client)` | 画像预警 |
+| `questionnaire` | `QuestionnaireResult` | `score_questionnaire(answers, client=client)` | 报告只读 `display_name` / 意愿分 / 约束分 / 冲突与复核提示 / `detail`；**不读取**模拟配置参考档位字段 |
+| `portfolio_alias` / `benchmark_alias` | `str` | `portfolio_alias_map()` / `alias_for()` | 中性代号：示例组合 A / B / C |
+| `portfolio_weights` / `benchmark_weights` | `PortfolioWeights` | `model_portfolio(name)` | 报告组合 / 对比基准权重 |
+| `scenarios` | `tuple[Scenario, ...]` | 入参或 `DEFAULT_SCENARIOS` | 压力情景（默认三组） |
+| `detail_scenario_name` | `str` | 入参或第一个情景 | 第 6 章逐资产明细所用情景 |
+| `total_amount` | `float` | 入参或 `default_total_amount` | 报告基准金额 V_0（≥ 0） |
+| `default_total_amount` | `float` | `profile_metrics(client)["asset_structure"]["other_investable"]` | 默认 V_0 = 可投资金融资产 − 应急备用金 |
+| `manual_adjusted` | `bool` | `\|V_0 − 默认口径\| > 0.005` | 手动调整标记（触发 S10 偏离句与页面提示） |
+| `risk_free_annual` | `float` | 入参或 `DEFAULT_RISK_FREE_ANNUAL` | 无风险利率（年化小数） |
+| `seed` / `n_months` / `start_period` / `end_period` | `int` / `int` / `str` / `str` | `SELECTED_SEED`、`len(returns_df)`、`index[0]`、`index[-1]` | 模拟数据披露参数（S2 / S4 / S5 动态嵌入） |
+| `evaluation` | `PortfolioEvaluation` | `evaluate_portfolio(returns_df, weights, rf)` | 报告组合的月度收益、净值、回撤、指标、风险贡献、相关性 |
+| `model_evaluations` | `dict[代号, PortfolioEvaluation]` | 三套示例组合各调用一次 `evaluate_portfolio` | 第 5 章指标对比表 |
+| `model_weights` / `model_hhi` | `dict[代号, PortfolioWeights]` / `dict[代号, float]` | `model_portfolio` / `concentration_hhi` | 示例组合权重与 HHI |
+| `allocation_amounts` | `dict[资产代码, float]` | `allocation_amounts(weights, V_0)` | 第 4 章配置金额 |
+| `weight_differences` | `dict[资产代码, float]` | `weight_differences(weights, benchmark)` | 第 4 章相对基准差异（显示为百分点） |
+| `hhi` / `low_volatility_weight` | `float` | `concentration_hhi` / `low_volatility_weight` | 第 4、5 章 |
+| `stress_comparison` | `DataFrame`（行 = 情景，列 = 代号） | `scenario_comparison(model_weights, scenarios)` | 6.1 三情景 × 三组合对比表 |
+| `stress_spread` | `Series`（index = 情景） | `scenario_spread(comparison)` | 6.1 最大差异列（百分点） |
+| `stress_results` | `dict[(情景名, 代号), StressResult]` | `evaluate_scenario(weights, scenario, V_0)` | 6.2 金额汇总、6.4 极端警告 |
+| `detail_result` | `StressResult` | `stress_results[(detail_scenario_name, portfolio_alias)]` | 6.3 逐资产明细（含合计行） |
+| `worst_scenario_name` / `worst_scenario_return` | `str` / `float` | `stress_comparison[代号].idxmin()` / `.min()` | 第 0、7 章“最差压力情景” |
+
+### 6.3 报告章节与固定文案
+
+| 章节 | 标题 | 主要数据来源 | 固定文案 |
+|---|---|---|---|
+| 封面 | 智能财富管理与资产配置系统 · 客户分析报告（教学模拟） | `client`、`generated_at`、`total_amount`、`risk_free_annual` | S1、S2 |
+| 0 | 报告摘要 | `evaluation.metrics`、`questionnaire`、`worst_*` | S8 |
+| 1 | 客户画像 | `client`、`profile_metrics`、`profile_warnings` | 口径假设句 |
+| 2 | 风险测评结果（教学模拟问卷） | `questionnaire`（`display_name`、意愿 / 约束分、`notices`、`detail`） | S1、S6、冲突报告文案 |
+| 3 | 当前资产结构 | `client`、`asset_structure`、`net_financial_assets`、`cash_asset_ratio` | — |
+| 4 | 示例资产配置（教学示例） | `allocation_amounts`、`weight_differences`、`hhi`、`low_volatility_weight` | S6、S7、S9、S10、ALIAS_NOTE |
+| 5 | 组合风险收益指标（模拟结果） | `evaluation`、`model_evaluations`、`model_hhi` | — |
+| 6 | 情景压力测试（模拟结果） | `stress_comparison`、`stress_spread`、`stress_results`、`detail_result` | S9、S11 |
+| 7 | 关键风险提示 | `questionnaire`、`profile_warnings`、`evaluation.metrics`、`worst_*` | S5 |
+| 8 | 方法说明与局限 | `seed` / `n_months` / 区间 / `risk_free_annual` / `total_amount`、`ANNUAL_RETURNS`、`ANNUAL_VOLATILITIES` | S4 |
+| 9 | 免责声明 | — | S3、S2 |
+
+固定文案编号 S1–S11 与 ALIAS_NOTE 的完整文字与位置见 [`docs/METHODOLOGY.md`](METHODOLOGY.md) §5.4；文案常量集中在 `src/reporting/report_texts.py`。
+
+### 6.4 报告内示例组合中性代号
+
+| 代号 | 第 3 周页面名称 | 权益类权重 | 排序依据 |
+|---|---|---:|---|
+| 示例组合 A | 防御示例 | 10% | 按权益类权重升序编号（`portfolio_alias_map()` 从 `MODEL_PORTFOLIOS` 推导） |
+| 示例组合 B | 平衡示例 | 35% | 同上 |
+| 示例组合 C | 成长示例 | 55% | 同上 |
+
+### 6.5 报告数字格式约定
+
+- 金额：2 位小数 + 千分位（如 `426,500.00`，表格列头标“元”，题注与注脚用 `¥` 前缀）；
+- 百分比：2 位小数（如 `-14.70%`）；比率（Sharpe、HHI、相关系数）：3 位小数（如 `0.594`、`0.315`、`1.000`）；
+- 收益率贡献（百分点）：2 位小数，0 显示 `0.00`，非零带符号（如 `-10.50`、`+25.0` 为权重差异另计）；
+- 缺失 / 无定义（`None` / `NaN`）：显示“—”，不显示 0。
