@@ -120,7 +120,14 @@ def generate_synthetic_returns(
 
     步骤：r = μ_m + L·z，L = cholesky(Σ)，z ~ N(0, I)，由 numpy.random.default_rng(seed) 生成。
     收益四舍五入到 6 位小数，保证写入 CSV 后可逐值复现。
+    种子必须为非负整数（拒绝 None、布尔、负数、小数与字符串），避免无意中使用系统熵导致不可复现。
     """
+    if isinstance(seed, bool) or not isinstance(seed, (int, np.integer)):
+        raise ValueError(f"随机种子必须为非负整数，当前值：{seed!r}")
+    seed = int(seed)
+    if seed < 0:
+        raise ValueError(f"随机种子必须为非负整数，当前值：{seed!r}")
+
     mu = np.array([monthly_drift(ANNUAL_RETURNS[a]) for a in ASSET_CLASSES])
     chol = np.linalg.cholesky(covariance_matrix())
     rng = np.random.default_rng(seed)

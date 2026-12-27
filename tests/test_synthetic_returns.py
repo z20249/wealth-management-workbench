@@ -47,6 +47,19 @@ def test_generate_shape_dates_and_columns():
     assert (df.to_numpy() > -1).all()
 
 
+@pytest.mark.parametrize("bad_seed", [None, True, False, -1, 1.5, "63"])
+def test_generate_rejects_invalid_seed(bad_seed):
+    """第 6 周审计修复：seed=None/布尔/负数/非整数不得静默生成不可复现或错误的序列。"""
+    with pytest.raises(ValueError, match="随机种子"):
+        sr.generate_synthetic_returns(seed=bad_seed)
+
+
+def test_generate_accepts_numpy_integer_seed():
+    expected = sr.generate_synthetic_returns(seed=7)
+    actual = sr.generate_synthetic_returns(seed=np.int64(7))
+    pd.testing.assert_frame_equal(actual, expected, check_exact=True)
+
+
 def test_committed_csv_matches_regeneration_exactly():
     loaded = sr.load_synthetic_returns()
     regenerated = sr.generate_synthetic_returns(seed=sr.SELECTED_SEED)
