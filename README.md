@@ -4,13 +4,35 @@
 
 基于 Python + Streamlit 的财富管理场景演示系统：从客户画像出发，完成教学模拟风险测评、示例资产配置、组合风险收益分析、情景压力测试与客户报告导出。
 
-> **当前状态：第 5 周完成（报告导出与界面完善）。** 首页与「客户画像」「风险测评」「资产配置与组合分析」「情景压力测试与对比」「客户分析报告」页面均可运行；第 6 周（测试、文档与作品集发布、界面截图）待完成。
+> **当前状态：v1.0.0（第 6 周完成：测试、文档与作品集发布）。** 首页与「客户画像」「风险测评」「资产配置与组合分析」「情景压力测试与对比」「客户分析报告」页面均可运行；`pytest` 224 passed；截图见下方。
+
+---
+
+## 界面截图
+
+| 首页（项目介绍 + 六模块导航） | 客户画像（DEMO-0001） |
+|---|---|
+| ![首页](docs/screenshots/01_home.png) | ![客户画像](docs/screenshots/02_client_profile.png) |
+
+| 风险测评（场景 2：冲突核实 + 逐题计分） | 资产配置与组合分析（平衡示例） |
+|---|---|
+| ![风险测评](docs/screenshots/03_risk_assessment.png) | ![资产配置](docs/screenshots/04_asset_allocation.png) |
+
+| 情景压力测试（三情景 × 三组合对比） | 客户分析报告（预览 + 下载 PDF） |
+|---|---|
+| ![压力测试](docs/screenshots/05_stress_test.png) | ![客户报告](docs/screenshots/06_client_report.png) |
+
+| PDF 报告（第 2 页：报告摘要） |
+|---|
+| ![PDF 报告摘要](docs/screenshots/07_pdf_report.png) |
+
+> 截图由本机 Edge headless 对运行中的 Streamlit 页面实际截取（1600×1100，报告页 2400×1350）；PDF 页由 `pypdfium2` 渲染。
 
 ---
 
 ## 项目定位
 
-模拟券商营业部财富管理服务场景：客户提供基本财务情况、投资目标、投资期限、流动性需求和风险偏好；系统生成客户画像、教学性风险测评结果、资产结构分析、示例资产配置、历史风险收益分析、情景压力测试和可下载报告。
+模拟券商营业部财富管理服务场景：客户提供基本财务情况、投资目标、投资期限、流动性需求和风险偏好；系统生成客户画像、教学性风险测评结果、资产结构分析、示例资产配置、组合风险收益分析、情景压力测试和可下载报告。
 
 **这不是**股票行情看板，也**不是**自动荐股或"输入年龄收入→AI 推荐基金"的工具。
 
@@ -30,6 +52,7 @@
 | 组合风险收益分析 | 固定种子模拟月度收益（seed=63，60 个月）；累计收益、年化收益、年化波动率、最大回撤、Sharpe、相关性矩阵、风险贡献、HHI；净值 / 回撤 / 配置 / 热力图 / 风险贡献图 | **已完成（第 3 周）** |
 | 情景压力测试 | 单期加权冲击 `R_p = Σw_i·s_i`；三组默认演示情景（页面可编辑 + 恢复默认）；冲击校验 −100%~+100%（越界阻止）、|冲击|>50% 与 `R_p<−30%` 演示阈值黄色警告；冲击前后金额、逐资产损益贡献、情景 × 组合对比表与对比图、单情景明细 | **已完成（第 4 周）** |
 | 客户报告导出 | 基于 ReportLab 的 PDF 报告（8 页）：封面 + 报告摘要、客户画像、教学模拟问卷结果、当前资产结构、示例配置、组合指标、情景压力测试、关键风险提示、方法说明与局限、免责声明；报告层只调核心函数、不重算、不硬编码；固定文案 S1–S12；示例组合中性代号 A/B/C；V_0 统一口径与披露 | **已完成（第 5 周）** |
+| 首页、文档与作品集发布 | 首页项目介绍 + 六模块导航 + 进度 100%；README 截图 7 张、`docs/DEMO_SCRIPT.md` 演示流程；v1.0.0 发布 | **已完成（第 6 周）** |
 
 ## 技术栈
 
@@ -64,10 +87,12 @@ wealth-management-workbench/
 │   │   └── synthetic_monthly_returns.csv  # 四类资产 60 个月模拟月度收益（seed=63，首行注释标注 synthetic data）
 │   └── processed/                  # 本地处理产物（不入库）
 ├── docs/
-│   ├── DATA_DICTIONARY.md          # 字段、允许取值、校验规则（含收益 CSV 规格）
+│   ├── DATA_DICTIONARY.md          # 字段、允许取值、校验规则（含收益 CSV 规格与报告字段 §6）
 │   ├── METHODOLOGY.md              # 指标口径：客户画像 §1、模拟收益与 seed 披露 §2、组合指标 §3、压力测试 §4、客户报告 §5
 │   ├── DISCLAIMER.md               # 免责声明（与报告第 9 章 S3 对齐）
-│   └── RISK_QUESTIONNAIRE.md       # 风险问卷设计（V0.2 已实现）：题目、计分、阈值、冲突判据
+│   ├── RISK_QUESTIONNAIRE.md       # 风险问卷设计（V0.2 已实现）：题目、计分、阈值、冲突判据
+│   ├── DEMO_SCRIPT.md              # 项目演示流程（8–10 分钟逐页脚本 + 预期数字 + 6 条追问要点）
+│   └── screenshots/                # README 与作品集截图（01_home ~ 07_pdf_report，共 7 张）
 ├── src/
 │   ├── client/
 │   │   ├── profile.py              # 客户字段校验 + 画像指标计算（纯函数）
@@ -100,9 +125,10 @@ wealth-management-workbench/
 │   ├── test_questionnaire.py       # 35 个用例：计分、分组、冲突矩阵、复核提示
 │   ├── test_allocation.py          # 30 个用例：示例组合、权重校验、金额、HHI、权重差异
 │   ├── test_metrics.py             # 25 个用例：指标公式、边界、相关性、风险贡献、自洽性
-│   ├── test_synthetic_returns.py   # 14 个用例：可复现、入库 CSV 一致、质量门槛、读取校验
+│   ├── test_synthetic_returns.py   # 21 个用例：可复现、seed 校验、入库 CSV 一致、质量门槛、读取校验
 │   ├── test_stress_test.py         # 47 个用例：默认情景、冲击校验、手算核对、极端值、对比一致性
-│   └── test_report.py              # 20 个用例：字体注册、PDF 生成、数字与核心函数一致、固定文案、V_0 口径、禁用词
+│   ├── test_report.py              # 20 个用例：字体注册、PDF 生成、数字与核心函数一致、固定文案、V_0 口径、禁用词
+│   └── test_charts.py              # 8 个用例：7 个 Plotly 图表构造函数冒烟测试（数据、配色、空表）
 └── reports/                        # 导出的报告（不入库）
 ```
 
@@ -113,7 +139,7 @@ wealth-management-workbench/
 python -m venv .venv
 .venv\Scripts\activate
 
-# 2. 安装依赖（国内网络建议加镜像：-i https://mirrors.aliyun.com/pypi/simple/）
+# 2. 安装依赖
 pip install -r requirements.txt
 
 # 3. 启动应用
@@ -125,7 +151,7 @@ streamlit run app.py
 运行测试：
 
 ```bash
-pytest            # 当前 209 passed
+pytest            # 当前 224 passed
 ```
 
 本地生成一份演示报告（写入 `reports/`，该目录不入库）：
@@ -135,6 +161,17 @@ python -m src.reporting.pdf_report --demo
 # 默认：DEMO-0001 + 场景 2 作答 + 示例组合 B + 明细情景“多资产同时承压”
 # 输出：reports/DEMO-0001_client_report_YYYYMMDD_HHMMSS.pdf
 ```
+
+## 项目演示流程（5 步速览）
+
+完整逐页脚本、预期数字与追问要点见 [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)。
+
+1. **首页**：讲定位（教学演示、不是荐股工具）与六模块链路，`v1.0.0` 进度 100%；
+2. **客户画像**：`DEMO-0001` → 结余 12,000 元、覆盖 6.2 个月、现金类占比 10.0%、金融净资产 500,000 元；切 `DEMO-0006` / `DEMO-0007` 看预警；
+3. **风险测评**：载入「场景 2｜半年后买房」→ 意愿 12/16、约束 8/16、命中 `R1` 与 `W_MINUS_C` →「教学模拟·中高风险倾向（待核实）」，封顶第 2 档，不给配置结论；
+4. **资产配置**：平衡示例 → 累计 32.57%、年化 5.80%、波动 6.53%、最大回撤 −7.54%、Sharpe 0.594；自定义改成 115% 看权重校验阻止计算；
+5. **压力测试**：多资产同时承压 × 平衡示例 → −14.70%，500,000 → 426,500 元，损益 −73,500 元；权益改 −150% 看越界阻止、−60% 看黄色警告；
+6. **客户报告**：默认 DEMO-0001 + 场景 2 + 示例组合 B + 多资产承压 + `V_0 = 450,000` → 下载 8 页 PDF；切 `DEMO-0008` 看 `V_0 = 0` 提示与手动输入。
 
 ## 客户画像模块说明（第 1 周）
 
@@ -202,18 +239,47 @@ python -m src.reporting.pdf_report --demo
 - **压力测试（已实现，§4）**：单期加权冲击 `R_p = Σw_i·s_i`、冲击前后金额与逐资产损益贡献、三组默认演示情景（可编辑）、冲击范围 −100%~+100%（越界阻止）、`|s|>50%` 与 `R_p<−30%` 演示阈值警告（非行业标准）、多组合情景对比与最大差异、与最大回撤口径的区分说明；
 - **客户报告（已实现，§5）**：报告层只调核心函数、不重算不硬编码；V_0 默认 = 其他可投资金融资产（应急备用金不纳入）、单一 V_0 对账、S9 金额题注 / S10 口径注脚 / 偏离提示；固定文案 S1–S12 与位置；示例组合中性代号 A/B/C；冲突提示按判据代码映射且不给配置结论；报告禁用词与中文字体嵌入测试。
 
-## 界面截图
+## 测试与质量
 
-> 以下为第 6 周作品集发布时补充的截图占位（`docs/screenshots/`，文件尚未生成）。
+`pytest`：**224 passed**（`tests/` 下 9 个文件）：
 
-| 序号 | 计划文件名 | 内容 |
-|---|---|---|
-| 1 | `docs/screenshots/01_home.png` | 首页：项目介绍、六模块导航、进度 0.8 |
-| 2 | `docs/screenshots/02_client_profile.png` | 客户画像：示例客户指标卡、资产结构图、预警 |
-| 3 | `docs/screenshots/03_risk_assessment.png` | 风险测评：逐题计分过程、示意分组、冲突提示 |
-| 4 | `docs/screenshots/04_asset_allocation.png` | 资产配置与组合分析：指标卡、净值曲线、回撤、相关性、风险贡献 |
-| 5 | `docs/screenshots/05_stress_test.png` | 情景压力测试：情景 × 组合对比表与柱状图、单情景金额明细 |
-| 6 | `docs/screenshots/06_client_report.png` | 客户报告：预览关键数字与 PDF 下载 |
+| 测试文件 | 用例数 | 覆盖重点 |
+|---|---:|---|
+| `test_profile.py` | 31 | 客户字段校验、画像指标、除零与负值边界、预警 |
+| `test_load_data.py` | 7 | 客户 CSV 读取与整表校验 |
+| `test_questionnaire.py` | 35 | 计分、分组、12 组冲突矩阵、R1、复核提示 |
+| `test_allocation.py` | 30 | 示例组合、权重校验、金额、HHI、权重差异 |
+| `test_metrics.py` | 25 | 指标公式、边界、相关性、风险贡献、自洽性 |
+| `test_synthetic_returns.py` | 21 | 可复现、seed 校验、入库 CSV 一致、质量门槛、读取校验 |
+| `test_stress_test.py` | 47 | 默认情景、冲击校验、手算核对、极端值、对比一致性 |
+| `test_report.py` | 20 | 字体注册、PDF 生成、数字与核心函数一致、固定文案、V_0 口径、禁用词 |
+| `test_charts.py` | 8 | 7 个 Plotly 图表构造函数冒烟测试（数据、配色、空表） |
+
+**新环境验证（第 6 周）**：在全新虚拟环境中按 `pip install -r requirements.txt` 安装（验证时使用阿里云镜像加速），耗时约 115 秒；7 个锁定依赖与 `requirements.txt` 逐项比对全部一致、无漂移（streamlit 1.68.0 / pandas 3.1.2 / numpy 2.5.5 / plotly 7.2.0 / reportlab 5.1.3 / pytest 9.2.0 / pypdf 7.4.0）；全新环境内 `pytest` 224 passed、`python -m src.reporting.pdf_report --demo` 生成 8 页 PDF（中文字体 msyh）、`streamlit run app.py` 健康检查返回 200。
+
+**第 6 周审计**：按「公式与频率 / 异常输入 / 页面状态 / 可复现性 / 测试覆盖 / 依赖 / 密钥与隐私 / 文档一致性」8 项逐项核对；修复 1 处异常输入缺陷——`generate_synthetic_returns(seed=None / 布尔 / 负数 / 非整数)` 原先会静默使用系统熵或隐式转换，现在抛 `ValueError`（补 7 个参数化用例）；补图表层冒烟测试 8 例；入库 CSV 用 `--seed 63` 重生成逐字节一致（sha256 相同）。
+
+**质量约定**：核心函数不依赖 Streamlit；页面与计算层分离；报告与页面同源（同一核心函数、同一 `ReportContext`）；模拟数据可复现；无密钥与真实客户数据；`reports/`、`.venv/`、`.env` 不入库。
+
+## 项目限制
+
+- 客户数据为 8 位虚构演示客户，收益数据为固定种子生成的模拟月度收益（seed=63），不是真实行情，不能用于推断真实投资收益；
+- 风险测评为教学模拟问卷，不输出 C1–C5 / R1–R5 正式评级，不构成投资建议或产品适当性匹配结论；
+- 组合指标假设每月末按目标权重再平衡，不计交易成本、税费与再平衡摩擦；多元正态模拟会低估厚尾与极端行情；
+- 压力测试为单期加权冲击，不模拟动态相关性、流动性冲击、再平衡、费用、税费和投资者行为；
+- 报告为表格 + 指标卡排版，不嵌入图表；PDF 中文字体依赖本机微软雅黑 / 黑体，缺失时回退内置 CID 字体；
+- 无数据库、无登录、无多用户与权限控制，输入状态仅保存在当前浏览器会话；未接入真实基金 / 行情数据。
+
+## 部署（可选）
+
+本仓库未实际部署在线演示；如需部署到 Streamlit Community Cloud（需要你本人的 GitHub 授权）：
+
+1. 打开 https://share.streamlit.io ，用 GitHub 登录并授权读取 `z20249/wealth-management-workbench`；
+2. 新建 app：Repository 选 `z20249/wealth-management-workbench`，Branch 选 `main`，Main file path 填 `app.py`；
+3. Python 版本选 3.13，依赖由 `requirements.txt` 自动安装；
+4. 部署完成后把生成的 URL 填入本 README 顶部与 GitHub 仓库 About 的 Website 字段。
+
+> 部署环境不包含本地 `reports/`（不入库）；报告页面通过 `st.download_button` 在浏览器内存中生成 PDF，不依赖磁盘写入。
 
 ## 免责声明
 
