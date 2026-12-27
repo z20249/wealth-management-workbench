@@ -10,7 +10,7 @@ from config.settings import APP_SUBTITLE, APP_TITLE, DISCLAIMER, VERSION
 st.set_page_config(page_title=APP_TITLE, layout="wide")
 
 st.title(APP_TITLE)
-st.caption(f"{APP_SUBTITLE} ｜ v{VERSION} ｜ 第 5 周：报告导出与界面完善（已完成）")
+st.caption(f"{APP_SUBTITLE} ｜ v{VERSION} ｜ 第 6 周：测试、文档与作品集发布（已完成）")
 
 st.markdown(
     """
@@ -97,7 +97,7 @@ with tech_right:
 st.divider()
 
 st.subheader("当前进度")
-st.progress(0.8, text="第 5 周：报告导出与界面完善（已完成）")
+st.progress(1.0, text="第 6 周：测试、文档与作品集发布（已完成）")
 
 st.markdown(
     """
@@ -109,7 +109,7 @@ st.markdown(
     | 第 3 周 | 资产配置与组合指标 | 已完成 |
     | 第 4 周 | 情景压力测试与对比 | 已完成 |
     | 第 5 周 | 报告导出与界面完善 | 已完成 |
-    | 第 6 周 | 测试、文档与作品集发布 | 待开发 |
+    | 第 6 周 | 测试、文档与作品集发布 | 已完成 |
     """
 )
 
